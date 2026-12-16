@@ -1,0 +1,6 @@
+#[derive(PartialEq, Clone)]
+pub struct MenuItem {
+    pub name: String,
+    pub href: Option<String>,
+    pub children: Option<Vec<MenuItem>>,
+}

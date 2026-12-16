@@ -1,0 +1,25 @@
+{
+  "name": "simple_store_dioxus_new",
+  "version": "1.0.0",
+  "description": "Your new bare-bones project includes minimal organization with a single `main.rs` file and a few assets.",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "@tailwindcss/cli": "^4.3.5",
+    "daisyui": "^5.8.3",
+    "tailwindcss": "^4.3.5"
+  },
+  "allowScripts": {
+    "@parcel/watcher@2.6.0": true
+  },
+  "devDependencies": {
+    "@iconify/json": "^2.2.570",
+    "@iconify/tailwind4": "^1.0.6"
+  }
+}
