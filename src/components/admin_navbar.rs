@@ -1,6 +1,6 @@
 use dioxus::prelude::*;
 
-use crate::{components::MobileMenu, types::MenuItem};
+use crate::{components::MobileMenu, types::MenuItem, Route};
 
 #[component]
 pub fn AdminNavbar() -> Element {
@@ -12,7 +12,7 @@ pub fn AdminNavbar() -> Element {
         },
         MenuItem {
             name: "طبقه بندی".to_string(),
-            href: Some("/categories".to_string()),
+            href: Some("/admin/categories".to_string()),
             children: None,
         },
         MenuItem {
@@ -50,5 +50,6 @@ pub fn AdminNavbar() -> Element {
                 }
             }
         }
+        div { class: "mt-10 w-[90vw] mx-auto", Outlet::<Route> {} }
     }
 }
