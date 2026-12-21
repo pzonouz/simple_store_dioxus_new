@@ -11,18 +11,16 @@ use crate::pages::*;
 use dioxus::prelude::*;
 
 #[derive(Debug, Clone, Routable, PartialEq)]
-#[rustfmt::skip]
 enum Route {
     #[route("/")]
-    HomePage {},
+    Home {},
     #[layout(AdminNavbar)]
     #[route("/admin")]
-    AdminPage {},
+    Admin {},
     #[route("/admin/categories")]
-    AdminCategoriesPage{},
+    AdminCategories {},
     #[route("/admin/categories/:id")]
-    AdminCategoriesEditPage{id:String}
-    
+    AdminCategoriesEdit { id: String },
 }
 
 const FAVICON: Asset = asset!("/assets/favicon.ico");

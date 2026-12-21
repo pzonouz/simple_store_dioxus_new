@@ -21,5 +21,13 @@
   "devDependencies": {
     "@iconify/json": "^2.2.570",
     "@iconify/tailwind4": "^1.0.6"
-  }
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/pzonouz/simple_store_dioxus_new.git"
+  },
+  "bugs": {
+    "url": "https://github.com/pzonouz/simple_store_dioxus_new/issues"
+  },
+  "homepage": "https://github.com/pzonouz/simple_store_dioxus_new#readme"
 }

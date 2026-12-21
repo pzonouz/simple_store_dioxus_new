@@ -1,6 +1,5 @@
 use crate::types::{Category, CategoryCreate};
 use dioxus::{prelude::*, CapturedError};
-use std::result::Result::Ok;
 use uuid::Uuid;
 
 #[server]
@@ -50,9 +49,11 @@ pub async fn edit_category(category: CategoryCreate, id: String) -> Result<(), C
     let db = db::get_db().await;
     let uuid_id = Uuid::parse_str(&id)?;
     let _ = sqlx::query!(
-        "UPDATE categories (name,parent) VALUES ($1,$2)",
+        "UPDATE categories SET name=$1,parent=$2
+         WHERE id=$3",
         &category.name,
-        category.parent
+        category.parent,
+        uuid_id
     )
     .execute(db)
     .await?;

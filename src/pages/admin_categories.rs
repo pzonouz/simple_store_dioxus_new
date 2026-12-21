@@ -10,7 +10,7 @@ use crate::{
 };
 
 #[component]
-pub fn AdminCategoriesPage() -> Element {
+pub fn AdminCategories() -> Element {
     let mut categories = use_resource(move || async move { get_categories().await });
     let toast_api = use_toast();
     rsx! {
@@ -66,7 +66,7 @@ pub fn AdminCategoriesPage() -> Element {
                             }
                         }
                     }
-                    Some(Err(err)) => rsx! {
+                    Some(Err(_)) => rsx! {
                         div { "مشکلی در دریافت دسته بندی ها پیش آمده است" }
                     },
                     None => rsx! {

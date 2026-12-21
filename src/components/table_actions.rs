@@ -1,9 +1,24 @@
-use dioxus::{document::eval, prelude::*};
+use std::time::Duration;
+
+use dioxus::{document::eval, prelude::*, CapturedError};
+use dioxus_primitives::toast::{use_toast, ToastOptions};
 
 use crate::backend::delete_category;
-
+pub fn translate_error_to_persian(err: CapturedError) -> String {
+    let err_string = err.to_string();
+    if err_string.contains(r#"foreign key constraint "categories_parent_fkey" on table"#) {
+        String::from("ابتدا زیرمجموعه ها حذف شود")
+    } else if err_string
+        .contains(r#"duplicate key value violates unique constraint "categories_name_key""#)
+    {
+        String::from("نام دسته بندی تکراری است")
+    } else {
+        err_string
+    }
+}
 #[component]
 pub fn TableActions(id: String, route: String, on_submit: EventHandler) -> Element {
+    let toast_api = use_toast();
     let id_model = id.clone();
     rsx! {
         div { class: "flex gap-2 items-center gap-4",
@@ -35,9 +50,31 @@ pub fn TableActions(id: String, route: String, on_submit: EventHandler) -> Eleme
                         onclick: move |_| {
                             let id = id.clone();
                             async move {
-                                match delete_category(id).await {
-                                    Ok(_) => on_submit.call(()),
-                                    Err(err) => {}
+                                match delete_category(id.clone()).await {
+                                    Ok(_) => {
+                                        let command = &format!(
+                                            "document.getElementById('modal-{}').showModal();",
+                                            id.clone(),
+                                        )
+                                            .to_string();
+                                        eval(command);
+                                        on_submit.call(());
+                                    }
+                                    Err(err) => {
+                                        let command = &format!(
+                                            "document.getElementById('modal-{}').close();",
+                                            id.clone(),
+                                        )
+                                            .to_string();
+                                        eval(command);
+                                        toast_api
+                                            .error(
+                                                "".to_string(),
+                                                ToastOptions::new()
+                                                    .description(translate_error_to_persian(err))
+                                                    .duration(Duration::from_secs(5)),
+                                            )
+                                    }
                                 }
                             }
                         },

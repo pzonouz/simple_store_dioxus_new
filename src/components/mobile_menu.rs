@@ -17,7 +17,7 @@ pub fn MobileMenu(menu_items: Vec<MenuItem>) -> Element {
         }
         if open() {
             div {
-                class: "top-14 fixed w-full h-screen",
+                class: "top-14 fixed w-full h-screen z-10",
                 onclick: move |_| {
                     open.toggle();
                 },

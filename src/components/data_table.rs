@@ -7,7 +7,7 @@ pub fn DataTable<T: Clone + PartialEq + 'static>(
     render_row: Callback<T, Element>,
 ) -> Element {
     rsx! {
-        table { class: "table",
+        table { class: "table py-4",
             thead {
                 tr {
                     th {}

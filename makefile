@@ -3,9 +3,9 @@ tailwind:
 start-postgres:
 	docker run --name=postgres --rm -d \
 	-e PGDATA=/var/lib/postgresql \
-	-e POsTGRES_USER=root \
-	-e POSTGRES_PASSWORD=secret \
-	-e POSTGRES_DB=simple_store \
+	-e POSTGRES_USER=$(POSTGRES_USER) \
+	-e POSTGRES_PASSWORD=$(POSTGRES_PASSWORD) \
+	-e POSTGRES_DB=$(POSTGRES_DB) \
 	--network=simple_store \
 	-p 5432:5432 \
 	--volume postgres:/var/lib/postgresql postgres:latest

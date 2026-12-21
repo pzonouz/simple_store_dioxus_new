@@ -1,10 +1,12 @@
-use std::collections::HashMap;
+use std::{collections::HashMap, time::Duration};
 
 use crate::{
-    backend::{create_category, get_categories, get_category},
+    backend::{create_category, edit_category, get_categories, get_category},
+    components::translate_error_to_persian,
     types::*,
 };
-use dioxus::prelude::*;
+use dioxus::{logger::tracing, prelude::*};
+use dioxus_primitives::toast::{use_toast, ToastOptions};
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 use validator::{Validate, ValidationErrors, ValidationErrorsKind};
@@ -21,69 +23,91 @@ pub fn flat_validation_errors(
 ) -> HashMap<std::string::String, Vec<std::string::String>> {
     let mut flat_errors: HashMap<String, Vec<String>> = HashMap::new();
     for (name, kind) in v.0 {
-        match kind {
-            ValidationErrorsKind::Field(f) => {
-                let mut errors: Vec<String> = vec![];
-                for err in f {
-                    errors.push(String::from(err.message.unwrap()));
-                }
-                flat_errors.insert(name.to_string(), errors);
+        if let ValidationErrorsKind::Field(f) = kind {
+            let mut errors: Vec<String> = vec![];
+            for err in f {
+                errors.push(String::from(err.message.unwrap()));
             }
-            _ => {}
+            flat_errors.insert(name.to_string(), errors);
         }
     }
     flat_errors
 }
-
 #[component]
 pub fn CategoryForm(on_submit: EventHandler, id: Option<String>) -> Element {
-    let mut errors: Signal<HashMap<String, Vec<String>>> = use_signal(|| HashMap::new());
+    let mut errors: Signal<HashMap<String, Vec<String>>> = use_signal(HashMap::new);
     let mut loading = use_signal(|| false);
+    let is_edit = id.is_some();
     let mut categories = use_resource(move || async move { get_categories().await });
-    let is_edit: Signal<bool> = use_signal(|| id.is_some());
-    let category = use_resource(use_reactive!(|id| async move {
-        let value = id.clone();
-        match value {
-            Some(v) => get_category(v).await.ok(),
-            None => None,
+    let id_for_resource = id.clone();
+    let category = use_resource(move || {
+        let id = id_for_resource.clone();
+        async move {
+            match id {
+                Some(v) => get_category(v).await.ok(),
+                None => None,
+            }
         }
-    }));
+    });
+    let flatten_category = category().flatten();
     let nav = navigator();
 
+    let toast_api = use_toast();
     rsx! {
         form {
-            onsubmit: move |evt: FormEvent| async move {
-                evt.prevent_default();
-                loading.set(true);
-                let values: CategoryFormData = evt.parsed_values().unwrap();
-                errors.clear();
+            onsubmit: move |evt: FormEvent| {
+                let value = id.clone();
+                async move {
+                    evt.prevent_default();
+                    loading.set(true);
+                    let values: CategoryFormData = evt.parsed_values().unwrap();
+                    errors.clear();
 
-                let parent_uuid: Option<Uuid> = values
-                    .parent
-                    .as_deref()
-                    .filter(|v| { !v.is_empty() })
-                    .and_then(|s| { Uuid::parse_str(s).ok() });
-                let category = CategoryCreate {
-                    name: values.name.clone(),
-                    parent: parent_uuid,
-                };
-                match values.validate() {
-                    Ok(_) => {
-                        if is_edit() {} else {
-                            match create_category(category).await {
-                                Ok(_) => {
-                                    categories.restart();
-                                    on_submit.call(());
+                    let parent_uuid: Option<Uuid> = values
+                        .parent
+                        .as_deref()
+                        .filter(|v| !v.is_empty())
+                        .and_then(|s| Uuid::parse_str(s).ok());
+
+                    let payload = CategoryCreate {
+                        name: values.name.clone().trim().to_string(),
+                        parent: parent_uuid,
+                    };
+
+                    match values.validate() {
+                        Ok(_) => {
+                            if let Some(edit_id) = value {
+                                match edit_category(payload, edit_id.clone()).await {
+                                    Ok(_) => {
+                                        categories.restart();
+                                        on_submit.call(());
+                                    }
+                                    Err(err) => {}
                                 }
-                                Err(err) => {}
-                            }
+                            } else {
+                                match create_category(payload).await {
+                                    Ok(_) => {
+                                        categories.restart();
+                                        on_submit.call(());
+                                    }
+                                    Err(err) => {
+                                        toast_api
+                                            .error(
+                                                "".to_string(),
+                                                ToastOptions::new()
+                                                    .description(translate_error_to_persian(err))
+                                                    .duration(Duration::from_secs(5)),
+                                            );
+                                    }
+                                }
+                            };
+                        }
+                        Err(err) => {
+                            errors.set(flat_validation_errors(err));
                         }
                     }
-                    Err(err) => {
-                        errors.set(flat_validation_errors(err));
-                    }
+                    loading.set(false);
                 }
-                loading.set(false)
             },
             class: "p-2 grid grid-cols-2 gap-2",
             fieldset { class: "fieldset w-full",
@@ -91,18 +115,13 @@ pub fn CategoryForm(on_submit: EventHandler, id: Option<String>) -> Element {
                 input {
                     class: "input w-full",
                     r#type: "text",
-                    initial_value: if is_edit() { category().flatten().unwrap_or_default().name },
+                    initial_value: flatten_category.clone().map(|c| c.name).unwrap_or_default(),
                     name: "name",
-                    class: if errors().get("name").map_or(false, |e| !e.is_empty()) { "input-error" },
+                    class: if errors().get("name").is_some_and(|e| !e.is_empty()) { "input-error" },
                 }
                 if let Some(errs) = errors().get("name") {
-                    {
-                        errs.iter()
-                            .map(|e| {
-                                rsx! {
-                                    p { class: "label text-error -mt-1", "{e}" }
-                                }
-                            })
+                    for e in errs.iter() {
+                        p { class: "label text-error -mt-1", "{e}" }
                     }
                 }
             }
@@ -115,9 +134,9 @@ pub fn CategoryForm(on_submit: EventHandler, id: Option<String>) -> Element {
                                 option { selected: true, value: "", "بدون والد" }
                                 for item in cs {
                                     option {
-                                        value: String::from(item.id),
-                                        selected: category().flatten().unwrap_or_default().parent == Some(item.id),
-                                        {item.name.clone()}
+                                        value: item.id.to_string(),
+                                        selected: flatten_category.clone().map(|c| c.parent == Some(item.id)).unwrap_or(false),
+                                        "{item.name}"
                                     }
                                 }
                             }
@@ -140,7 +159,7 @@ pub fn CategoryForm(on_submit: EventHandler, id: Option<String>) -> Element {
                     "ثبت"
                 }
             }
-            if is_edit() {
+            if is_edit {
                 div { class: "btn btn-natural", onclick: move |_| nav.go_back(), "بازگشت" }
             }
         }

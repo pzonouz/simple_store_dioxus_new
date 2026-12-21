@@ -1,6 +1,6 @@
 use dioxus::prelude::*;
 
 #[component]
-pub fn AdminPage() -> Element {
+pub fn Admin() -> Element {
     rsx! {}
 }
