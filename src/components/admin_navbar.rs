@@ -16,6 +16,16 @@ pub fn AdminNavbar() -> Element {
             children: None,
         },
         MenuItem {
+            name: "فایلها".to_string(),
+            href: Some("/admin/files".to_string()),
+            children: None,
+        },
+        MenuItem {
+            name: "محصولات".to_string(),
+            href: Some("/admin/products".to_string()),
+            children: None,
+        },
+        MenuItem {
             name: "پارامترها".to_string(),
             href: None,
             children: Some(vec![MenuItem {

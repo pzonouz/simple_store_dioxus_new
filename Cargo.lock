@@ -3921,6 +3921,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "num-format"
+version = "0.4.4"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "a652d9771a63711fd3c3deb670acfbe5c30a4072e664d7a3bf5a9e1056ac72c3"
+dependencies = [
+ "arrayvec",
+ "itoa",
+]
+
+[[package]]
 name = "num-integer"
 version = "0.1.47"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -4628,6 +4638,17 @@ checksum = "6f42ea446cab60335f76979ec15e12619a2165b5ae2c12166bef27d283a9fadf"
 dependencies = [
  "idna",
  "psl-types",
+]
+
+[[package]]
+name = "pulldown-cmark"
+version = "0.13.6"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "3db2be46835f013dd3f4fa7f5f7402c537787b54ebb6fe2b94bbdd7e2669bb7b"
+dependencies = [
+ "bitflags 2.13.2",
+ "memchr",
+ "unicase",
 ]
 
 [[package]]
@@ -5473,11 +5494,15 @@ dependencies = [
  "dioxus-icons",
  "dioxus-primitives",
  "dioxus-ssr",
+ "num-format",
  "serde",
+ "serde_json",
  "sqlx",
+ "taino-edit",
  "tokio",
  "uuid",
  "validator",
+ "web-sys",
 ]
 
 [[package]]
@@ -5934,6 +5959,78 @@ dependencies = [
  "pkg-config",
  "toml",
  "version-compare",
+]
+
+[[package]]
+name = "taino-edit"
+version = "0.7.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "c81684a4328b167f24c6ed793d73323e2d5c5a4406cc89d3b1c24057ea40a4ed"
+dependencies = [
+ "taino-edit-core",
+ "taino-edit-dioxus",
+ "taino-edit-dom",
+ "taino-edit-extensions",
+ "taino-edit-table-view",
+]
+
+[[package]]
+name = "taino-edit-core"
+version = "0.7.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "d8cd15688332c0115def8c825e59e17529a2606b896e5785800ef3493648681b"
+dependencies = [
+ "pulldown-cmark",
+ "regex",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "taino-edit-dioxus"
+version = "0.7.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "5fb0693753e1603ab8689b4b063e642ab44d21d8b9fdc718c911562665376d8a"
+dependencies = [
+ "dioxus",
+ "taino-edit-core",
+ "taino-edit-dom",
+ "wasm-bindgen",
+ "web-sys",
+]
+
+[[package]]
+name = "taino-edit-dom"
+version = "0.7.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "b699eb8393c2c1ba2ee815fe884b8fe29a158c31fca96e7354296050986a9e8f"
+dependencies = [
+ "js-sys",
+ "taino-edit-core",
+ "wasm-bindgen",
+ "web-sys",
+]
+
+[[package]]
+name = "taino-edit-extensions"
+version = "0.7.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "044b85db01af34d4fd8dcaf1937e30e594bb234340692d69bd9aa921f0910ca7"
+dependencies = [
+ "taino-edit-core",
+]
+
+[[package]]
+name = "taino-edit-table-view"
+version = "0.7.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "77f6eae91ede09be04aa372246942afdef381cafcad9531137fa0d94a02b61a6"
+dependencies = [
+ "taino-edit-core",
+ "taino-edit-dom",
+ "taino-edit-extensions",
+ "wasm-bindgen",
+ "web-sys",
 ]
 
 [[package]]

@@ -4,8 +4,8 @@ use uuid::Uuid;
 
 #[server]
 pub async fn get_categories() -> Result<Vec<Category>, CapturedError> {
-    use crate::db;
-    let db = db::get_db().await;
+    use crate::database;
+    let db = database::get_db().await;
     let categories = sqlx::query_as!(
         Category,
         "SELECT c.id,c.name,c.parent,p.name as parent_name FROM categories c
@@ -17,8 +17,8 @@ pub async fn get_categories() -> Result<Vec<Category>, CapturedError> {
 }
 #[server]
 pub async fn get_category(id: String) -> Result<Category, CapturedError> {
-    use crate::db;
-    let db = db::get_db().await;
+    use crate::database;
+    let db = database::get_db().await;
     let id_uuid = Uuid::parse_str(&id)?;
     let category = sqlx::query_as!(
         Category,
@@ -31,9 +31,23 @@ pub async fn get_category(id: String) -> Result<Category, CapturedError> {
     Ok(category)
 }
 #[server]
+pub async fn get_no_children_categories() -> Result<Vec<Category>, CapturedError> {
+    use crate::database;
+    let db = database::get_db().await;
+    let categories = sqlx::query_as!(
+        Category,
+        "SELECT c.id,c.name,c.parent,'' as parent_name FROM categories c
+        WHERE NOT EXISTS(
+        SELECT 1 FROM categories ch WHERE ch.parent=c.id)"
+    )
+    .fetch_all(db)
+    .await?;
+    Ok(categories)
+}
+#[server]
 pub async fn create_category(category: CategoryCreate) -> Result<(), CapturedError> {
-    use crate::db;
-    let db = db::get_db().await;
+    use crate::database;
+    let db = database::get_db().await;
     let _ = sqlx::query!(
         "INSERT INTO categories (name,parent) VALUES ($1,$2)",
         &category.name,
@@ -45,8 +59,8 @@ pub async fn create_category(category: CategoryCreate) -> Result<(), CapturedErr
 }
 #[server]
 pub async fn edit_category(category: CategoryCreate, id: String) -> Result<(), CapturedError> {
-    use crate::db;
-    let db = db::get_db().await;
+    use crate::database;
+    let db = database::get_db().await;
     let uuid_id = Uuid::parse_str(&id)?;
     let _ = sqlx::query!(
         "UPDATE categories SET name=$1,parent=$2
@@ -61,8 +75,8 @@ pub async fn edit_category(category: CategoryCreate, id: String) -> Result<(), C
 }
 #[server]
 pub async fn delete_category(id: String) -> Result<(), CapturedError> {
-    use crate::db;
-    let db = db::get_db().await;
+    use crate::database;
+    let db = database::get_db().await;
 
     let uuid_id = Uuid::parse_str(&id)?;
 

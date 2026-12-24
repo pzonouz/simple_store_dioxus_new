@@ -19,12 +19,20 @@ sqlx = { version = "0.9", features = [
     "postgres",
     "uuid",
 ], optional = true }
+
 tokio = { version = "1", default-features = false, features = [
     "full",
 ], optional = true }
 uuid = { version = "1.29.3", features = ["serde", "v4", "js"] }
 validator = { version = "0.21.0", features = ["derive"] }
-
+taino-edit = { version = "0.7", features = [
+    "dioxus",
+    "extensions",
+    "table-view",
+] }
+web-sys = "0.3.107"
+serde_json = "1.0.157"
+num-format = "0.4.4"
 
 [features]
 default = []

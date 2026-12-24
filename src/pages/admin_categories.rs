@@ -4,8 +4,8 @@ use dioxus::prelude::*;
 use dioxus_primitives::toast::{use_toast, ToastOptions};
 
 use crate::{
-    backend::get_categories,
-    components::{CategoryForm, Collapsible, DataTable, Loading, TableActions},
+    backend::{delete_category, get_categories},
+    components::{CategoryForm, Collapsible, DataTable, DeleteFuture, Loading, TableActions},
     types::Category,
 };
 
@@ -47,6 +47,12 @@ pub fn AdminCategories() -> Element {
                                                 td { {cat.parent_name.unwrap_or_else(|| "-".to_string())} }
                                                 td {
                                                     TableActions {
+                                                        delete_action: Callback::new(move |id: String| -> DeleteFuture {
+                                                            Box::pin(async move {
+                                                                delete_category(id).await?;
+                                                                Ok(())
+                                                            })
+                                                        }),
                                                         id: cat.id,
                                                         route: "categories",
                                                         on_submit: move || {

@@ -1,9 +1,11 @@
-use std::time::Duration;
+use std::{future::Future, pin::Pin, time::Duration};
 
 use dioxus::{document::eval, prelude::*, CapturedError};
 use dioxus_primitives::toast::{use_toast, ToastOptions};
 
-use crate::backend::delete_category;
+pub type DeleteFuture = Pin<Box<dyn Future<Output = Result<(), CapturedError>>>>;
+pub type DeleteAction = Callback<String, DeleteFuture>;
+
 pub fn translate_error_to_persian(err: CapturedError) -> String {
     let err_string = err.to_string();
     if err_string.contains(r#"foreign key constraint "categories_parent_fkey" on table"#) {
@@ -12,18 +14,31 @@ pub fn translate_error_to_persian(err: CapturedError) -> String {
         .contains(r#"duplicate key value violates unique constraint "categories_name_key""#)
     {
         String::from("نام دسته بندی تکراری است")
+    } else if err_string
+        .contains(r#"duplicate key value violates unique constraint "products_name_key""#)
+    {
+        String::from("نام کالا تکراری است")
+    } else if err_string.contains(
+        r#"delete on table "categories" violates foreign key constraint "products_category_fkey" on table"#,
+    ) {
+        String::from("برای این دسته بندی کالا تعریف شده است")
     } else {
         err_string
     }
 }
 #[component]
-pub fn TableActions(id: String, route: String, on_submit: EventHandler) -> Element {
+pub fn TableActions(
+    id: String,
+    route: String,
+    on_submit: EventHandler,
+    delete_action: DeleteAction,
+) -> Element {
     let toast_api = use_toast();
     let id_model = id.clone();
     rsx! {
         div { class: "flex gap-2 items-center gap-4",
             Link {
-                to: format!("/admin/categories/{}", id),
+                to: format!("/admin/{}/{}", route, id),
                 class: "icon-[material-symbols--edit] text-2xl cursor-pointer text-primary",
             }
             span {
@@ -50,7 +65,7 @@ pub fn TableActions(id: String, route: String, on_submit: EventHandler) -> Eleme
                         onclick: move |_| {
                             let id = id.clone();
                             async move {
-                                match delete_category(id.clone()).await {
+                                match delete_action.call(id.clone()).await {
                                     Ok(_) => {
                                         let command = &format!(
                                             "document.getElementById('modal-{}').showModal();",

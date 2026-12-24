@@ -1,7 +1,8 @@
+#![allow(unreachable_code)]
 mod backend;
 mod components;
 #[cfg(feature = "server")]
-mod db;
+mod database;
 mod pages;
 mod types;
 use crate::components::toast::ToastProvider;
@@ -21,6 +22,12 @@ enum Route {
     AdminCategories {},
     #[route("/admin/categories/:id")]
     AdminCategoriesEdit { id: String },
+    #[route("/admin/products")]
+    AdminProducts {},
+    #[route("/admin/products/:id")]
+    AdminProductsEdit { id: String },
+    #[route("/admin/files")]
+    AdminFiles {},
 }
 
 const FAVICON: Asset = asset!("/assets/favicon.ico");
@@ -36,13 +43,12 @@ fn main() {
 fn App() -> Element {
     rsx! {
         ToastProvider {
-
             div { dir: "rtl",
+                Router::<Route> {}
                 document::Link { rel: "icon", href: FAVICON }
                 document::Link { rel: "stylesheet", href: MAIN_CSS }
                 document::Link { rel: "stylesheet", href: TAILWIND_CSS }
                 document::Link { rel: "stylesheet", href: THEME }
-                Router::<Route> {}
             }
         }
     }

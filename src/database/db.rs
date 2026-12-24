@@ -8,7 +8,7 @@ async fn init_db() -> &'static PgPool {
     POOL.get_or_init(|| async {
         PgPoolOptions::new()
             .max_connections(5)
-            .connect(&env::var("DATABASE_URL".to_string()).unwrap())
+            .connect(&env::var("DATABASE_URL").unwrap())
             .await
             .expect("Cannot conenct DB")
     })
