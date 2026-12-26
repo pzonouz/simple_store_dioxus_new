@@ -23,6 +23,9 @@ pub use product_form::*;
 pub use recursive_mobile_menu::*;
 pub use table_actions::*;
 pub mod toast;
+mod file_select;
+
 pub use editor::*;
 pub use file_form::*;
 pub use image_zoom::*;
+pub use file_select::*;

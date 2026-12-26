@@ -15,7 +15,7 @@ use crate::{
 pub fn AdminFiles() -> Element {
     let mut files = use_resource(move || async move { get_files().await });
     let toast_api = use_toast();
-    let current_dir = option_env!("BASE_URL").unwrap_or("localhost").to_string();
+    let base_url = option_env!("BASE_URL").unwrap_or("localhost").to_string();
     rsx! {
         div { class: "",
             div { class: "text-center text-2xl my-2", "فایلها" }
@@ -40,7 +40,7 @@ pub fn AdminFiles() -> Element {
                                                 td { "{file.name}" }
                                                 td {
                                                     div { class: "",
-                                                        ZoomImage { src: "{current_dir}/{file.url}", alt: "{file.name}" }
+                                                        ZoomImage { src: "{base_url}/{file.url}", alt: "{file.name}" }
                                                     }
                                                 }
                                                 td {

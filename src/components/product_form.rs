@@ -2,7 +2,9 @@ use std::{collections::HashMap, time::Duration};
 
 use crate::{
     backend::{create_product, edit_product, get_no_children_categories},
-    components::{flat_validation_errors, translate_error_to_persian, Editor, OpenAndReferesh},
+    components::{
+        flat_validation_errors, translate_error_to_persian, Editor, FileSelect, OpenAndReferesh,
+    },
     types::*,
 };
 use dioxus::prelude::*;
@@ -19,8 +21,6 @@ struct ProductFormData {
     pub count: String,
     #[validate(length(min = 1, message = "قیمت را وارد کنید"))]
     pub price: String,
-    // pub description: String,
-    pub image_url: String,
     pub category: String,
 }
 
@@ -48,10 +48,25 @@ pub fn ProductForm(on_submit: EventHandler, product: Option<Product>) -> Element
     let product_id = unwraped_product.clone().id;
     let mut price = use_signal(|| unwraped_product.clone().price);
     let nav = navigator();
+    let mut image_url = use_signal(|| unwraped_product.image_url.clone());
+    let mut file_open = use_signal(|| false);
+    let base_url = option_env!("BASE_URL").unwrap_or("localhost");
 
     let toast_api = use_toast();
     let mut description = use_signal(|| unwraped_product.clone().description);
     rsx! {
+        if file_open() {
+            dialog { class: "modal modal-open bg-white w-full",
+                div { class: "shadow-lg w-[90%]",
+                    FileSelect {
+                        on_select: move |evt| {
+                            image_url.set(evt);
+                            file_open.set(false)
+                        },
+                    }
+                }
+            }
+        }
         form {
             onsubmit: move |evt: FormEvent| {
                 async move {
@@ -63,7 +78,7 @@ pub fn ProductForm(on_submit: EventHandler, product: Option<Product>) -> Element
                         name: values.name.clone().trim().to_string(),
                         count: values.count.clone().trim().to_string(),
                         price: values.price.clone().trim().to_string(),
-                        image_url: values.price.clone().trim().to_string(),
+                        image_url: image_url.read().trim().to_string(),
                         category: uuid::Uuid::parse_str(&values.category).unwrap(),
                         description: description.read().clone().trim().to_string(),
                     };
@@ -183,16 +198,27 @@ pub fn ProductForm(on_submit: EventHandler, product: Option<Product>) -> Element
                     }
                 }
             }
-            fieldset { class: "fieldset w-full hidden",
-                legend { class: "fieldset-legend", "تصویر" }
-                input {
-                    class: "input w-full",
-                    r#type: "text",
-                    // initial_value: flatten_product.clone().map(|c| c.image_url).unwrap_or_default(),
-                    initial_value: "",
-                    name: "image_url",
+            if image_url().clone().is_empty() {
+                div {
+                    class: "btn btn-primary",
+                    onclick: move |_| {
+                        file_open.set(true);
+                    },
+                    "افزودن تصویر"
+                }
+            } else {
+                div { class: "w-24 h-24 relative",
+                    span {
+                        class: "icon-[material-symbols--close] absolute top-2
+                    right-2 btn btn-circle btn-error text-lg",
+                        onclick: move |_| {
+                            image_url.clear();
+                        },
+                    }
+                    img { src: "{base_url}/{image_url}", class: "w-24 h-24" }
                 }
             }
+
             Editor {
                 on_change: move |input: String| {
                     description.set(input);

@@ -14,6 +14,7 @@ pub fn AdminProducts() -> Element {
     let mut products = use_resource(move || async move { get_products().await });
     let toast_api = use_toast();
     rsx! {
+
         div { class: "",
             div { class: "text-center text-2xl my-2", "محصولات" }
             Collapsible {
