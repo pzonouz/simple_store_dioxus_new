@@ -69,7 +69,7 @@ pub fn CategoryForm(on_submit: EventHandler, category: Option<Category>) -> Elem
                         match values.validate() {
                             Ok(_) => {
                                 if is_edit {
-                                    if edit_category(payload, value.clone().id.to_string())
+                                    if edit_category(payload, value.clone().id)
                                         .await
                                         .is_ok()
                                     {

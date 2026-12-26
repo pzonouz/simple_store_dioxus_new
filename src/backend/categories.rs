@@ -58,16 +58,15 @@ pub async fn create_category(category: CategoryCreate) -> Result<(), CapturedErr
     Ok(())
 }
 #[server]
-pub async fn edit_category(category: CategoryCreate, id: String) -> Result<(), CapturedError> {
+pub async fn edit_category(category: CategoryCreate, id: uuid::Uuid) -> Result<(), CapturedError> {
     use crate::database;
     let db = database::get_db().await;
-    let uuid_id = Uuid::parse_str(&id)?;
     let _ = sqlx::query!(
-        "UPDATE categories SET name=$1,parent=$2
-         WHERE id=$3",
-        &category.name,
-        category.parent,
-        uuid_id
+        "UPDATE categories SET name=$2,parent=$3
+         WHERE id=$1",
+        id,
+        category.name,
+        category.parent
     )
     .execute(db)
     .await?;

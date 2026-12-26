@@ -3704,6 +3704,12 @@ dependencies = [
 ]
 
 [[package]]
+name = "mimetype-detector"
+version = "0.3.14"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "0d8d9b278a4137dcc2dc48e58d9cca0347440d87f91dd066910d2f9a0bf8d124"
+
+[[package]]
 name = "miniz_oxide"
 version = "0.8.9"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -5494,6 +5500,8 @@ dependencies = [
  "dioxus-icons",
  "dioxus-primitives",
  "dioxus-ssr",
+ "futures-util",
+ "mimetype-detector",
  "num-format",
  "serde",
  "serde_json",

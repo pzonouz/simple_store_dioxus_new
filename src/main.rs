@@ -28,6 +28,8 @@ enum Route {
     AdminProductsEdit { id: String },
     #[route("/admin/files")]
     AdminFiles {},
+    #[route("/admin/files/:id")]
+    AdminFilesEdit { id: String },
 }
 
 const FAVICON: Asset = asset!("/assets/favicon.ico");

@@ -68,14 +68,13 @@ pub async fn create_product(product: ProductCreate) -> Result<(), CapturedError>
     Ok(())
 }
 #[server]
-pub async fn edit_product(product: ProductCreate, id: String) -> Result<(), CapturedError> {
+pub async fn edit_product(product: ProductCreate, id: uuid::Uuid) -> Result<(), CapturedError> {
     use crate::database;
     let db = database::get_db().await;
-    let uuid_id = Uuid::parse_str(&id)?;
     let _ = sqlx::query!(
         "UPDATE products SET name=$2,category=$3,price=$4,count=$5,description=$6,image_url=$7
          WHERE id=$1",
-        uuid_id,
+        id,
         &product.name,
         &product.category,
         &product.price,

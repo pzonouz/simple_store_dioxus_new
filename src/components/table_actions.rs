@@ -22,7 +22,18 @@ pub fn translate_error_to_persian(err: CapturedError) -> String {
         r#"delete on table "categories" violates foreign key constraint "products_category_fkey" on table"#,
     ) {
         String::from("برای این دسته بندی کالا تعریف شده است")
-    } else {
+    }
+    else if err_string.contains(
+        r#" File exists (os error 17)"#
+    ) {
+        String::from("این فایل در سرور وجود دارد")
+    }else if err_string.contains(r#"duplicate key value violates unique constraint "files_name_key""#) {
+        String::from("نام تکراری است")
+    }
+    else if err_string.contains(r#"Unsupported MimeType"#) {
+        String::from("این فرمت ساپورت نمیشود")
+    }
+     else {
         err_string
     }
 }
@@ -68,7 +79,7 @@ pub fn TableActions(
                                 match delete_action.call(id.clone()).await {
                                     Ok(_) => {
                                         let command = &format!(
-                                            "document.getElementById('modal-{}').showModal();",
+                                            "document.getElementById('modal-{}').close();",
                                             id.clone(),
                                         )
                                             .to_string();
@@ -76,12 +87,6 @@ pub fn TableActions(
                                         on_submit.call(());
                                     }
                                     Err(err) => {
-                                        let command = &format!(
-                                            "document.getElementById('modal-{}').close();",
-                                            id.clone(),
-                                        )
-                                            .to_string();
-                                        eval(command);
                                         toast_api
                                             .error(
                                                 "".to_string(),

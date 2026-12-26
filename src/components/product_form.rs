@@ -2,14 +2,14 @@ use std::{collections::HashMap, time::Duration};
 
 use crate::{
     backend::{create_product, edit_product, get_no_children_categories},
-    components::{translate_error_to_persian, Editor, OpenAndReferesh},
+    components::{flat_validation_errors, translate_error_to_persian, Editor, OpenAndReferesh},
     types::*,
 };
 use dioxus::prelude::*;
 use dioxus_primitives::toast::{use_toast, ToastOptions};
 use num_format::{Buffer, Locale};
 use serde::{Deserialize, Serialize};
-use validator::{Validate, ValidationErrors, ValidationErrorsKind};
+use validator::Validate;
 
 #[derive(Validate, Serialize, Deserialize, Clone, PartialEq)]
 struct ProductFormData {
@@ -38,21 +38,6 @@ fn format_thousands(input: &str) -> String {
     buf.to_string()
 }
 
-pub fn flat_validation_errors(
-    v: ValidationErrors,
-) -> HashMap<std::string::String, Vec<std::string::String>> {
-    let mut flat_errors: HashMap<String, Vec<String>> = HashMap::new();
-    for (name, kind) in v.0 {
-        if let ValidationErrorsKind::Field(f) = kind {
-            let mut errors: Vec<String> = vec![];
-            for err in f {
-                errors.push(String::from(err.message.unwrap()));
-            }
-            flat_errors.insert(name.to_string(), errors);
-        }
-    }
-    flat_errors
-}
 #[component]
 pub fn ProductForm(on_submit: EventHandler, product: Option<Product>) -> Element {
     let mut errors: Signal<HashMap<String, Vec<String>>> = use_signal(HashMap::new);
@@ -85,7 +70,7 @@ pub fn ProductForm(on_submit: EventHandler, product: Option<Product>) -> Element
                     match values.validate() {
                         Ok(_) => {
                             if is_edit {
-                                if edit_product(payload, product_id.to_string())
+                                if edit_product(payload, product_id)
                                     .await.is_ok()
                                 {
                                     categories.restart();
