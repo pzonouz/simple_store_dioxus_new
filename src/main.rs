@@ -10,15 +10,15 @@ use crate::components::*;
 use crate::pages::*;
 
 use dioxus::prelude::*;
-use tower_sessions::SessionManagerLayer;
-use tower_sessions_cookie_store::CookieSessionConfig;
-use tower_sessions_cookie_store::CookieSessionManagerLayer;
-use tower_sessions_cookie_store::Key;
 
 #[derive(Debug, Clone, Routable, PartialEq)]
 enum Route {
     #[route("/")]
     Home {},
+    #[route("/auth/login?:callback")]
+    Login { callback: String },
+    #[route("/auth/register")]
+    RegisterUser {},
     #[layout(AdminNavbar)]
     #[route("/admin")]
     Admin {},
@@ -46,12 +46,21 @@ fn main() {
     dioxus::launch(App);
 
     #[cfg(feature = "server")]
-    dioxus::serve(|| async {
-        let key = Key::generate();
-        let config = CookieSessionConfig::default().with_http_only(true);
-        Ok(dioxus::server::router(App)
-            .layer(CookieSessionManagerLayer::signed(key).with_config(config)))
-    });
+    dioxus::serve(move || async move {
+        use crate::database::get_db;
+        use tower_sessions::{cookie::time::Duration, Expiry, SessionManagerLayer};
+        use tower_sessions_sqlx_store::PostgresStore;
+
+        let db = get_db().await;
+        let postgres_store = PostgresStore::new(db.to_owned());
+        postgres_store.migrate().await?;
+
+        let session_layer = SessionManagerLayer::new(postgres_store)
+            .with_http_only(true)
+            .with_secure(!cfg!(debug_assertions))
+            .with_expiry(Expiry::OnInactivity(Duration::days(30)));
+        Ok(dioxus::server::router(App).layer(session_layer))
+    })
 }
 
 #[component]

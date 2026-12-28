@@ -6,6 +6,8 @@ mod admin_files_edit;
 mod admin_products;
 mod admin_products_edit;
 mod home;
+mod login;
+mod register_user;
 
 pub use admin::*;
 pub use admin_categories::*;
@@ -15,3 +17,5 @@ pub use admin_files_edit::*;
 pub use admin_products::*;
 pub use admin_products_edit::*;
 pub use home::*;
+pub use login::*;
+pub use register_user::*;

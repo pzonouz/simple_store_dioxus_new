@@ -1,9 +1,26 @@
 use dioxus::prelude::*;
 
-use crate::{components::MobileMenu, types::MenuItem, Route};
+use crate::{backend::me, components::MobileMenu, types::MenuItem, Route};
 
 #[component]
 pub fn AdminNavbar() -> Element {
+    let user = use_server_future(me)?;
+    let navigator = use_navigator();
+    match &*user.read() {
+        Some(v) => match v {
+            Ok(v) => {
+                if v.is_none() {
+                    navigator.push("/auth/login?callback=/admin");
+                }
+            }
+            Err(_) => {
+                navigator.push("/auth/login?callback=/admin");
+            }
+        },
+        None => {
+            navigator.push("/auth/login?callback=/admin");
+        }
+    }
     let menu_items = vec![
         MenuItem {
             name: "خانه".to_string(),
