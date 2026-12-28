@@ -10,6 +10,10 @@ use crate::components::*;
 use crate::pages::*;
 
 use dioxus::prelude::*;
+use tower_sessions::SessionManagerLayer;
+use tower_sessions_cookie_store::CookieSessionConfig;
+use tower_sessions_cookie_store::CookieSessionManagerLayer;
+use tower_sessions_cookie_store::Key;
 
 #[derive(Debug, Clone, Routable, PartialEq)]
 enum Route {
@@ -38,7 +42,16 @@ const TAILWIND_CSS: Asset = asset!("/assets/tailwind.css");
 const THEME: Asset = asset!("/assets/dx-components-theme.css");
 
 fn main() {
+    #[cfg(not(feature = "server"))]
     dioxus::launch(App);
+
+    #[cfg(feature = "server")]
+    dioxus::serve(|| async {
+        let key = Key::generate();
+        let config = CookieSessionConfig::default().with_http_only(true);
+        Ok(dioxus::server::router(App)
+            .layer(CookieSessionManagerLayer::signed(key).with_config(config)))
+    });
 }
 
 #[component]
