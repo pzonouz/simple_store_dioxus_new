@@ -73,7 +73,6 @@ pub fn ProductForm(on_submit: EventHandler, product: Option<Product>) -> Element
                     evt.prevent_default();
                     loading.set(true);
                     let values: ProductFormData = evt.parsed_values().unwrap();
-                    errors.clear();
                     let payload = ProductCreate {
                         name: values.name.clone().trim().to_string(),
                         count: values.count.clone().trim().to_string(),
@@ -84,6 +83,7 @@ pub fn ProductForm(on_submit: EventHandler, product: Option<Product>) -> Element
                     };
                     match values.validate() {
                         Ok(_) => {
+                            errors.clear();
                             if is_edit {
                                 if edit_product(payload, product_id)
                                     .await.is_ok()

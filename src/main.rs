@@ -13,8 +13,13 @@ use dioxus::prelude::*;
 
 #[derive(Debug, Clone, Routable, PartialEq)]
 enum Route {
+    #[layout(MainNavbar)]
     #[route("/")]
     Home {},
+    #[route("/auth/register")]
+    RegisterUser {},
+    #[route("/auth/login")]
+    Login {},
     #[layout(AdminNavbar)]
     #[route("/admin")]
     Admin {},
@@ -38,7 +43,14 @@ const TAILWIND_CSS: Asset = asset!("/assets/tailwind.css");
 const THEME: Asset = asset!("/assets/dx-components-theme.css");
 
 fn main() {
+    #[cfg(not(feature = "server"))]
     dioxus::launch(App);
+    #[cfg(feature = "server")]
+    dioxus::serve(|| async move {
+        use tower_sessions::{MemoryStore, SessionManagerLayer};
+        let sessions = SessionManagerLayer::new(MemoryStore::default());
+        Ok(dioxus::server::router(App).layer(sessions))
+    })
 }
 
 #[component]

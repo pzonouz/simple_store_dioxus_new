@@ -24,11 +24,11 @@ pub fn FileForm(on_submit: EventHandler, file: Option<FileType>) -> Element {
                 let values: FileUpload = evt.parsed_values().unwrap();
                 match values.validate() {
                     Ok(_) => {
+                        errors.clear();
                         if is_edit {
                             match edit_file(values, unwraped_file.id).await {
                                 Ok(_) => {
                                     on_submit.call(());
-                                    errors.clear();
                                     toast_api
                                         .success(
                                             "".to_string(),
@@ -56,7 +56,6 @@ pub fn FileForm(on_submit: EventHandler, file: Option<FileType>) -> Element {
                             match create_file(evt.into()).await {
                                 Ok(_) => {
                                     on_submit.call(());
-                                    errors.clear();
                                     toast_api
                                         .success(
                                             "".to_string(),

@@ -1,9 +1,23 @@
-use dioxus::prelude::*;
+use dioxus::{logger::tracing, prelude::*};
 
-use crate::{components::MobileMenu, types::MenuItem, Route};
+use crate::{backend::me, components::MobileMenu, types::MenuItem, Route};
 
 #[component]
 pub fn AdminNavbar() -> Element {
+    let user = use_server_future(me)?;
+    let nav = use_navigator();
+    match &*user.read() {
+        Some(data) => {
+            if let Ok(data) = data {
+                if data.is_none() {
+                    nav.push("/auth/login");
+                }
+            }
+        }
+        None => {
+            nav.push("/auth/login");
+        }
+    }
     let menu_items = vec![
         MenuItem {
             name: "خانه".to_string(),
@@ -36,7 +50,6 @@ pub fn AdminNavbar() -> Element {
         },
     ];
     rsx! {
-
         div { class: "navbar bg-base-100 shadow-sm",
             div { class: "flex-none" }
             MobileMenu { menu_items }

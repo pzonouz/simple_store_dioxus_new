@@ -21,7 +21,7 @@ start-pgadmin:
 	--network=simple_store \
 	dpage/pgadmin4:latest
 migrate-up:
-	sqlx migrate run --source ./src/db/migrations
+	sqlx migrate run --source ./src/database/migrations
 
 migrate-down:
-	sqlx migrate revert --source ./src/db/migrations
+	sqlx migrate revert --source ./src/database/migrations

@@ -53,7 +53,6 @@ pub fn CategoryForm(on_submit: EventHandler, category: Option<Category>) -> Elem
                         evt.prevent_default();
                         loading.set(true);
                         let values: CategoryFormData = evt.parsed_values().unwrap();
-                        errors.clear();
 
                         let parent_uuid: Option<Uuid> = values
                             .parent
@@ -68,6 +67,7 @@ pub fn CategoryForm(on_submit: EventHandler, category: Option<Category>) -> Elem
 
                         match values.validate() {
                             Ok(_) => {
+                                errors.clear();
                                 if is_edit {
                                     if edit_category(payload, value.clone().id)
                                         .await
