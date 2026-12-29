@@ -7,18 +7,13 @@ pub fn AdminNavbar() -> Element {
     let user = use_server_future(me)?;
     let navigator = use_navigator();
     match &*user.read() {
-        Some(v) => match v {
-            Ok(v) => {
-                if v.is_none() {
-                    navigator.push("/auth/login?callback=/admin");
-                }
+        Some(Ok(Some(v))) => {
+            if !v.is_admin {
+                navigator.push("/auth/login");
             }
-            Err(_) => {
-                navigator.push("/auth/login?callback=/admin");
-            }
-        },
-        None => {
-            navigator.push("/auth/login?callback=/admin");
+        }
+        _ => {
+            navigator.push("/auth/login");
         }
     }
     let menu_items = vec![

@@ -48,7 +48,7 @@ pub async fn me() -> Result<Option<Me>, CapturedError> {
         let db = get_db().await;
         let user = sqlx::query_as!(
             Me,
-            "SELECT email,first_name,last_name,phone,address FROM users WHERE email = $1",
+            "SELECT email,first_name,last_name,phone,address,is_admin FROM users WHERE email = $1",
             v
         )
         .fetch_one(db)
