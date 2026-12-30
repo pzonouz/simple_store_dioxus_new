@@ -8,11 +8,14 @@ mod types;
 use crate::components::toast::ToastProvider;
 use crate::components::*;
 use crate::pages::*;
+use crate::types::MenuItem;
+use std::sync::OnceLock;
 
 use dioxus::prelude::*;
 
 #[derive(Debug, Clone, Routable, PartialEq)]
 enum Route {
+    #[layout(MainNavbar)]
     #[route("/")]
     Home {},
     #[route("/logout")]
@@ -27,6 +30,7 @@ enum Route {
     ResetPassword {},
     #[route("/auth/reset-password-callback/:token")]
     ResetPasswordCallback { token: String },
+    #[end_layout]
     #[layout(AdminNavbar)]
     #[route("/admin")]
     Admin {},
@@ -49,9 +53,86 @@ const MAIN_CSS: Asset = asset!("/assets/main.css");
 const TAILWIND_CSS: Asset = asset!("/assets/tailwind.css");
 const THEME: Asset = asset!("/assets/dx-components-theme.css");
 
+pub static ADMIN_MENU_ITEMS: OnceLock<Vec<MenuItem>> = OnceLock::new();
+pub static MAIN_MENU_ITEMS: OnceLock<Vec<MenuItem>> = OnceLock::new();
 fn main() {
     #[cfg(not(feature = "server"))]
     dioxus::launch(App);
+    MAIN_MENU_ITEMS.get_or_init(|| {
+        vec![
+            MenuItem {
+                name: "خانه".to_string(),
+                href: Some("/".to_string()),
+                children: None,
+            },
+            MenuItem {
+                name: "محصولات".to_string(),
+                href: None,
+                children: Some(vec![MenuItem {
+                    name: "مواد شیمیایی".to_string(),
+                    href: None,
+                    children: Some(vec![MenuItem {
+                        name: "مواد نانو".to_string(),
+                        href: Some("/products".to_string()),
+                        children: None,
+                    }]),
+                }]),
+            },
+            MenuItem {
+                name: "خدمات".to_string(),
+                href: None,
+                children: Some(vec![MenuItem {
+                    name: "آنالیز".to_string(),
+                    href: Some("/products".to_string()),
+                    children: None,
+                }]),
+            },
+            MenuItem {
+                name: "درباره ما".to_string(),
+                href: Some("/about_us".to_string()),
+                children: None,
+            },
+            MenuItem {
+                name: "تماس باما".to_string(),
+                href: Some("/contact_us".to_string()),
+                children: None,
+            },
+        ]
+    });
+
+    ADMIN_MENU_ITEMS.get_or_init(|| {
+        vec![
+            MenuItem {
+                name: "خانه".to_string(),
+                href: Some("/admin".to_string()),
+                children: None,
+            },
+            MenuItem {
+                name: "طبقه بندی".to_string(),
+                href: Some("/admin/categories".to_string()),
+                children: None,
+            },
+            MenuItem {
+                name: "فایلها".to_string(),
+                href: Some("/admin/files".to_string()),
+                children: None,
+            },
+            MenuItem {
+                name: "محصولات".to_string(),
+                href: Some("/admin/products".to_string()),
+                children: None,
+            },
+            MenuItem {
+                name: "پارامترها".to_string(),
+                href: None,
+                children: Some(vec![MenuItem {
+                    name: "پارامترها".to_string(),
+                    href: Some("/admin/parameters".to_string()),
+                    children: None,
+                }]),
+            },
+        ]
+    });
 
     #[cfg(feature = "server")]
     let _ = rustls::crypto::aws_lc_rs::default_provider().install_default();

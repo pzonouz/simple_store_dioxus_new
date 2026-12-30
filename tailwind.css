@@ -1,4 +1,22 @@
 @source "./src/**/*.{rs,html,css}";
 @import "tailwindcss";
-@plugin "daisyui";
 @plugin "@iconify/tailwind4";
+@import "tailwindcss";
+
+@plugin "daisyui" {
+    themes: light --default;
+}
+
+@plugin "daisyui/theme" {
+    name: "light";
+    default: true;
+
+    --color-primary: #064477;
+    --color-primary-content: #ffffff;
+
+    --color-secondary: #22d3ee;
+    --color-secondary-content: #032b55;
+
+    --color-accent: #0891b2;
+    --color-accent-content: #ffffff;
+}

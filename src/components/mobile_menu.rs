@@ -34,10 +34,10 @@ pub fn MobileMenu(menu_items: Vec<MenuItem>, user: Option<Me>) -> Element {
                         None => rsx! {},
                     }
                     for item in menu_items.iter() {
-                        RecursiveMobileMenu { menu_item: item.clone() }
+                        RecursiveMobileMenu { menu_item: item.clone(), level: 0 }
                     }
                     match user {
-                        Some(v) => rsx! {
+                        Some(_) => rsx! {
                             li {
                                 Link { to: "/logout", "خروج" }
                             }

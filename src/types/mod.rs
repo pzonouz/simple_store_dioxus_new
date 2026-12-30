@@ -1,7 +1,7 @@
 mod auth;
 mod category;
 mod file;
-mod menu;
+pub mod menu;
 mod product;
 
 pub use auth::*;

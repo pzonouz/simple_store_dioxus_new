@@ -1,7 +1,6 @@
 use dioxus::prelude::*;
 
-use crate::{backend::me, components::MobileMenu, types::MenuItem, Route};
-
+use crate::{backend::me, components::MobileMenu, Route, ADMIN_MENU_ITEMS};
 #[component]
 pub fn AdminNavbar() -> Element {
     let user = use_server_future(me)?;
@@ -27,43 +26,12 @@ pub fn AdminNavbar() -> Element {
             }
         };
     }
-
-    let menu_items = vec![
-        MenuItem {
-            name: "خانه".to_string(),
-            href: Some("/admin".to_string()),
-            children: None,
-        },
-        MenuItem {
-            name: "طبقه بندی".to_string(),
-            href: Some("/admin/categories".to_string()),
-            children: None,
-        },
-        MenuItem {
-            name: "فایلها".to_string(),
-            href: Some("/admin/files".to_string()),
-            children: None,
-        },
-        MenuItem {
-            name: "محصولات".to_string(),
-            href: Some("/admin/products".to_string()),
-            children: None,
-        },
-        MenuItem {
-            name: "پارامترها".to_string(),
-            href: None,
-            children: Some(vec![MenuItem {
-                name: "پارامترها".to_string(),
-                href: Some("/admin/parameters".to_string()),
-                children: None,
-            }]),
-        },
-    ];
+    let menu_items = ADMIN_MENU_ITEMS.get().unwrap().clone();
 
     rsx! {
         div { class: "navbar bg-base-100 shadow-sm",
             div { class: "flex-none" }
-            MobileMenu { menu_items, user: user().unwrap().unwrap() }
+            MobileMenu { user: user().unwrap().unwrap(), menu_items }
             div { class: "flex-1",
                 Link { to: "/admin", class: "btn btn-ghost text-xl", "ادمین" }
             }
