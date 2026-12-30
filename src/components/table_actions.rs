@@ -32,6 +32,10 @@ pub fn translate_error_to_persian(err: CapturedError) -> String {
     }
     else if err_string.contains(r#"Unsupported MimeType"#) {
         String::from("این فرمت ساپورت نمیشود")
+    }else if err_string.contains(
+        r#"duplicate key value violates unique constraint "users_email_key""#,
+    ) {
+        String::from("ایمیل قبلا ثبت نام کرده است")
     }
      else {
         err_string

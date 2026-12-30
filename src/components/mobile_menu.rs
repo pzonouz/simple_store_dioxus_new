@@ -2,10 +2,13 @@ use std::vec;
 
 use dioxus::prelude::*;
 
-use crate::{components::RecursiveMobileMenu, types::MenuItem};
+use crate::{
+    components::RecursiveMobileMenu,
+    types::{Me, MenuItem},
+};
 
 #[component]
-pub fn MobileMenu(menu_items: Vec<MenuItem>) -> Element {
+pub fn MobileMenu(menu_items: Vec<MenuItem>, user: Option<Me>) -> Element {
     let mut open = use_signal(|| false);
     rsx! {
         button {
@@ -22,8 +25,24 @@ pub fn MobileMenu(menu_items: Vec<MenuItem>) -> Element {
                     open.toggle();
                 },
                 ul { class: "menu bg-base-200 rounded-box w-56",
+                    match user.clone() {
+                        Some(v) => rsx! {
+                            li {
+                                Link { to: "/profile", "{v.email}" }
+                            }
+                        },
+                        None => rsx! {},
+                    }
                     for item in menu_items.iter() {
                         RecursiveMobileMenu { menu_item: item.clone() }
+                    }
+                    match user {
+                        Some(v) => rsx! {
+                            li {
+                                Link { to: "/logout", "خروج" }
+                            }
+                        },
+                        None => rsx! {},
                     }
                 }
             }

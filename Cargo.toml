@@ -18,6 +18,7 @@ sqlx = { version = "0.9.1", features = [
     "tls-native-tls",
     "postgres",
     "uuid",
+    "time",
 ], optional = true }
 
 tokio = { version = "1.55.0", default-features = false, features = [
@@ -41,6 +42,12 @@ tower-sessions = { version = "0.15.0", optional = true }
 tower-sessions-sqlx-store = { version = "0.16.0", features = [
     "postgres",
 ], optional = true }
+mail-send = { version = "0.7.0", optional = true }
+jiff = "1.1.1"
+rustls = { version = "0.23.49", features = [
+    "aws-lc-rs",
+    "std",
+], optional = true }
 
 
 [features]
@@ -55,4 +62,6 @@ server = [
     "dep:tower-sessions",
     "dep:tower-sessions-sqlx-store",
     "dep:argon2",
+    "dep:mail-send",
+    "dep:rustls",
 ]

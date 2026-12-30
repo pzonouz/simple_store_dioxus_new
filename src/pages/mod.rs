@@ -1,3 +1,4 @@
+mod activate_user;
 mod admin;
 mod admin_categories;
 mod admin_categories_edit;
@@ -7,8 +8,12 @@ mod admin_products;
 mod admin_products_edit;
 mod home;
 mod login;
+mod logout;
 mod register_user;
+mod reset_password;
+mod reset_password_callback;
 
+pub use activate_user::*;
 pub use admin::*;
 pub use admin_categories::*;
 pub use admin_categories_edit::*;
@@ -18,4 +23,7 @@ pub use admin_products::*;
 pub use admin_products_edit::*;
 pub use home::*;
 pub use login::*;
+pub use logout::*;
 pub use register_user::*;
+pub use reset_password::*;
+pub use reset_password_callback::*;

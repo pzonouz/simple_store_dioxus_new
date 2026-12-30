@@ -6,5 +6,8 @@ CREATE TABLE users(
     address TEXT,
     phone TEXT UNIQUE,
     is_admin BOOLEAN NOT NULL DEFAULT False,
-    password TEXT NOT NULL
+    is_active BOOLEAN NOT NULL DEFAULT False,
+    password TEXT NOT NULL,
+    token TEXT,
+    token_expiration_date TIMESTAMPTZ
 )

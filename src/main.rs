@@ -15,10 +15,18 @@ use dioxus::prelude::*;
 enum Route {
     #[route("/")]
     Home {},
+    #[route("/logout")]
+    Logout {},
     #[route("/auth/login?:callback")]
     Login { callback: String },
     #[route("/auth/register")]
     RegisterUser {},
+    #[route("/auth/activation/:token")]
+    ActivateUser { token: String },
+    #[route("/auth/reset-password")]
+    ResetPassword {},
+    #[route("/auth/reset-password-callback/:token")]
+    ResetPasswordCallback { token: String },
     #[layout(AdminNavbar)]
     #[route("/admin")]
     Admin {},
@@ -45,6 +53,8 @@ fn main() {
     #[cfg(not(feature = "server"))]
     dioxus::launch(App);
 
+    #[cfg(feature = "server")]
+    let _ = rustls::crypto::aws_lc_rs::default_provider().install_default();
     #[cfg(feature = "server")]
     dioxus::serve(move || async move {
         use crate::database::get_db;

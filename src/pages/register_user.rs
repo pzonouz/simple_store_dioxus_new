@@ -22,12 +22,14 @@ struct UserCreateForm {
 #[component]
 pub fn RegisterUser() -> Element {
     let mut errors: Signal<HashMap<String, Vec<String>>> = use_signal(HashMap::new);
+    let mut loading = use_signal(|| false);
     let toast_api = use_toast();
     rsx! {
         form {
             class: " max-w-xl w-full mx-auto mt-20",
             onsubmit: move |evt: FormEvent| {
                 evt.prevent_default();
+                loading.set(true);
                 async move {
                     let values: UserCreateForm = evt.parsed_values().unwrap();
                     match values.validate() {
@@ -35,16 +37,20 @@ pub fn RegisterUser() -> Element {
                             errors.clear();
                             match register_user(values.email, values.password).await {
                                 Ok(_) => {
+                                    loading.set(false);
                                     toast_api
                                         .success(
                                             "".to_string(),
                                             ToastOptions::new()
-                                                .description("با موفقیت انجام شد")
+                                                .description(
+                                                    "ایمیل فعالسازی ارسال شد. قسمت اسپم را حتما چک کنید",
+                                                )
                                                 .permanent(false)
                                                 .duration(Duration::from_secs(5)),
                                         );
                                 }
                                 Err(err) => {
+                                    loading.set(false);
                                     toast_api
                                         .error(
                                             "".to_string(),
@@ -56,7 +62,10 @@ pub fn RegisterUser() -> Element {
                                 }
                             }
                         }
-                        Err(err) => errors.set(flat_validation_errors(err)),
+                        Err(err) => {
+                            errors.set(flat_validation_errors(err));
+                            loading.set(false);
+                        }
                     }
                 }
             },
@@ -108,7 +117,13 @@ pub fn RegisterUser() -> Element {
                     Link { class: "text-sky-600", to: "/auth/login", "ورود" }
                     Link { class: "text-sky-600", to: "/auth/reset-password", "فراموشی رمز" }
                 }
-                button { class: "btn btn-primary w-full", r#type: "submit", "ثبت" }
+                button { class: "btn btn-primary w-full", r#type: "submit",
+                    if loading() {
+                        p { class: "loading loading-spinner" }
+                    } else {
+                        "ثبت"
+                    }
+                }
             }
         }
     }
