@@ -65,24 +65,9 @@ pub fn AdminNavbar() -> Element {
             div { class: "flex-none" }
             MobileMenu { menu_items, user: user().unwrap().unwrap() }
             div { class: "flex-1",
-                a { class: "btn btn-ghost text-xl", "daisyUI" }
+                Link { to: "/admin", class: "btn btn-ghost text-xl", "ادمین" }
             }
-            div { class: "flex-none",
-                button { class: "btn btn-square btn-ghost",
-                    svg {
-                        class: "inline-block h-5 w-5 stroke-current",
-                        fill: "none",
-                        view_box: "0 0 24 24",
-                        xmlns: "http://www.w3.org/2000/svg",
-                        path {
-                            d: "M5 12h.01M12 12h.01M19 12h.01M6 12a1 1 0 11-2 0 1 1 0 012 0zm7 0a1 1 0 11-2 0 1 1 0 012 0zm7 0a1 1 0 11-2 0 1 1 0 012 0z",
-                            stroke_linecap: "round",
-                            stroke_linejoin: "round",
-                            stroke_width: "2",
-                        }
-                    }
-                }
-            }
+            div { class: "flex-none" }
         }
         div { class: "mt-10 w-[90vw] mx-auto", Outlet::<Route> {} }
     }
